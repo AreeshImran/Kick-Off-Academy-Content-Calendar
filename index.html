@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kick-Off Academy - Interactive Content Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Neutral Harmony -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive dashboard with three main views: 'Dashboard', 'Calendar', and 'Strategy'. This structure was chosen to allow the user (social media manager) to move from a high-level overview (Dashboard with charts) to a detailed daily plan (Calendar), and then to the strategic reasoning (Strategy pillars). This non-linear approach is more intuitive for presentation and management than a static table. Key interactions include view switching via the main navigation and clicking on calendar days to see detailed content plans, making the information easily accessible and digestible. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Monthly content distribution (Reels, Posts, Stories). Goal: Inform proportions. Viz: Donut Chart. Interaction: Hover for tooltips. Justification: Quickly shows content balance. Library: Chart.js.
+        - Report Info: Full 4-week calendar. Goal: Organize daily tasks. Viz: Interactive HTML Grid. Interaction: Click to reveal details. Justification: More engaging and scannable than a static table. Method: Tailwind CSS Grid + JS.
+        - Report Info: Weekly themes/pillars. Goal: Explain strategy. Viz: Styled HTML Cards. Interaction: Static display. Justification: Clearly separates and defines strategic concepts. Method: Tailwind CSS Flexbox.
+        - Report Info: Daily content details. Goal: Inform specific tasks. Viz: Text blocks in a modal/detail pane. Interaction: Displayed on click. Justification: Keeps the main view clean, providing details on demand. Method: JS DOM manipulation.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            min-height: 300px;
+            margin: auto;
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        .nav-link.active {
+            color: #10B981; /* emerald-500 */
+            border-bottom-color: #10B981;
+        }
+        .calendar-day:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="app" class="container mx-auto p-4 sm:p-6 lg:p-8">
+
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Kick-Off Academy</h1>
+            <p class="text-lg text-gray-600 mt-2">Interactive Social Media Content Strategy</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-gray-200 mb-8">
+            <button data-view="dashboard" class="nav-link active text-lg font-medium py-4 px-6 border-b-2 border-transparent hover:text-emerald-500">Dashboard</button>
+            <button data-view="calendar" class="nav-link text-lg font-medium py-4 px-6 border-b-2 border-transparent hover:text-emerald-500">Calendar</button>
+            <button data-view="strategy" class="nav-link text-lg font-medium py-4 px-6 border-b-2 border-transparent hover:text-emerald-500">Strategy Pillars</button>
+        </nav>
+
+        <main>
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-semibold text-gray-800">Monthly Content Overview</h2>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">This dashboard provides a high-level look at the content strategy for the month. It highlights the mix of content types to ensure a balanced approach and tracks key weekly themes to keep our messaging focused and engaging.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-center mb-4">Monthly Content Mix</h3>
+                        <div class="chart-container">
+                            <canvas id="contentMixChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-xl font-semibold text-center mb-4">Weekly Thematic Focus</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center p-4 bg-emerald-50 rounded-lg">
+                                <span class="text-2xl mr-4">👥</span>
+                                <div>
+                                    <h4 class="font-semibold">Week 1: The Players & Community</h4>
+                                    <p class="text-gray-600 text-sm">Highlighting player stories and building community spirit.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-center p-4 bg-sky-50 rounded-lg">
+                                <span class="text-2xl mr-4">🏆</span>
+                                <div>
+                                    <h4 class="font-semibold">Week 2: The Game & Expertise</h4>
+                                    <p class="text-gray-600 text-sm">Sharing tactical knowledge and game-day excitement.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-center p-4 bg-amber-50 rounded-lg">
+                                <span class="text-2xl mr-4">🎉</span>
+                                <div>
+                                    <h4 class="font-semibold">Week 3: The Academy & Fun</h4>
+                                    <p class="text-gray-600 text-sm">Showcasing academy life and creating fun, engaging content.</p>
+                                </div>
+                            </li>
+                             <li class="flex items-center p-4 bg-rose-50 rounded-lg">
+                                <span class="text-2xl mr-4">🚀</span>
+                                <div>
+                                    <h4 class="font-semibold">Week 4: The Players & The Journey</h4>
+                                    <p class="text-gray-600 text-sm">Focusing on player development and their personal growth.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar View -->
+            <section id="view-calendar" class="view hidden">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl font-semibold text-gray-800">Monthly Content Calendar</h2>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Here is the detailed, day-by-day plan for the month. Click on any day to see the specific content planned for Instagram Stories and Posts. This view helps in planning and executing the daily social media activities.</p>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                </div>
+            </section>
+
+            <!-- Strategy View -->
+            <section id="view-strategy" class="view hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-semibold text-gray-800">Core Content Pillars</h2>
+                    <p class="mt-2 text-gray-600 max-w-2xl mx-auto">Our content strategy is built on three core pillars. Each piece of content we create should aim to fulfill one of these objectives to ensure we are consistently providing value, building a strong community, and showcasing the spirit of Kick-Off Academy.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-5xl mb-4">💡</div>
+                        <h3 class="text-2xl font-bold mb-2">Inform & Educate</h3>
+                        <p class="text-gray-600">Provide value to our audience through expert tips, tactical breakdowns, and insights into the life of an athlete. This builds authority and positions the academy as a leader in youth football development.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-5xl mb-4">🤝</div>
+                        <h3 class="text-2xl font-bold mb-2">Engage & Connect</h3>
+                        <p class="text-gray-600">Foster a sense of community by telling personal stories, encouraging interaction through polls and Q&As, and showcasing the human side of the academy. This turns followers into a loyal community.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-5xl mb-4">🔥</div>
+                        <h3 class="text-2xl font-bold mb-2">Inspire & Excite</h3>
+                        <p class="text-gray-600">Generate excitement through dynamic match highlights, player spotlights, and motivational content. We want to capture the passion of football and inspire the next generation of players.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Calendar Day Details -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 id="modal-title" class="text-2xl font-bold"></h3>
+                        <p id="modal-subtitle" class="text-gray-500"></p>
+                    </div>
+                    <button id="modal-close" class="text-gray-500 hover:text-gray-800">&times;</button>
+                </div>
+                <hr class="my-4">
+                <div id="modal-content" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const calendarData = [
+                { week: 1, day: 'Monday', theme: 'The Players & Community', stories: 'Training Warm-ups, 2-3 drills, Fun "Who can do this trick?" Poll', post: 'A carousel of the "Team of the Week" from the previous match with a shout-out.' },
+                { week: 1, day: 'Tuesday', theme: 'The Players & Community', stories: '"A Day at Kick-Off" series: follow a specific age group.', post: null },
+                { week: 1, day: 'Wednesday', theme: 'The Players & Community', stories: '"Coach\'s Corner" featuring Coach Ali on the importance of stretching.', post: 'A Reel showcasing a player (e.g., Hamza, the striker) with music and dynamic cuts.' },
+                { week: 1, day: 'Thursday', theme: 'The Players & Community', stories: 'Pre-Match Hype: use a Countdown sticker for the weekend game.', post: null },
+                { week: 1, day: 'Friday', theme: 'The Players & Community', stories: 'Final pre-match training, a Q&A sticker for followers to ask a player a question.', post: null },
+                { week: 1, day: 'Saturday', theme: 'The Players & Community', stories: 'Live match stories: in-game highlights, reactions, and a half-time poll.', post: 'A static image of the final score and a team celebration.' },
+                { week: 1, day: 'Sunday', theme: 'The Players & Community', stories: 'Post-Match Moments: clips from the team debrief, a motivational quote.', post: null },
+
+                { week: 2, day: 'Monday', theme: 'The Game & Expertise', stories: '"Words of Wisdom" from a famous footballer, highlights from the weekend\'s drills.', post: null },
+                { week: 2, day: 'Tuesday', theme: 'The Game & Expertise', stories: 'Training highlights, a poll about a specific football tactic.', post: null },
+                { week: 2, day: 'Wednesday', theme: 'The Game & Expertise', stories: '"Pro-Tips" from a coach on footwork, Q&A on academy life.', post: 'A Reel tutorial breaking down a defensive drill, with clear text on screen.' },
+                { week: 2, day: 'Thursday', theme: 'The Game & Expertise', stories: 'Behind-the-scenes look at gear or equipment, a "This or That" poll on football boots.', post: null },
+                { week: 2, day: 'Friday', theme: 'The Game & Expertise', stories: 'Pre-match warm-ups, a series of player interviews talking about strategy.', post: null },
+                { week: 2, day: 'Saturday', theme: 'The Game & Expertise', stories: 'Live match stories: live updates, key moments, a "Who was your Player of the Match?" poll.', post: 'A carousel of the best action shots from the match, with a caption detailing key moments.' },
+                { week: 2, day: 'Sunday', theme: 'The Game & Expertise', stories: 'Post-Match Reactions & Team huddle, an inspiring quote about teamwork.', post: 'A static post with the match result and a short recap.' },
+
+                { week: 3, day: 'Monday', theme: 'The Academy & Fun', stories: 'Fun blooper clips from training, a fun poll about favorite football teams.', post: 'A Reel showcasing funny moments or bloopers from the past week.' },
+                { week: 3, day: 'Tuesday', theme: 'The Academy & Fun', stories: 'Behind-the-scenes look at the coaches\' meeting.', post: null },
+                { week: 3, day: 'Wednesday', theme: 'The Academy & Fun', stories: '"Coach\'s Corner" with Coach Fatima on building team chemistry.', post: 'A static post introducing a new staff member or an academy milestone.' },
+                { week: 3, day: 'Thursday', theme: 'The Academy & Fun', stories: 'Registration Reminder: a compelling short video with a clear call-to-action.', post: null },
+                { week: 3, day: 'Friday', theme: 'The Academy & Fun', stories: 'Pre-Match Hype: a Countdown sticker for the weekend game.', post: null },
+                { week: 3, day: 'Saturday', theme: 'The Academy & Fun', stories: 'Live match stories: in-game action, reactions, and a post-match message from the coach.', post: 'A high-quality photo of the team on the pitch, with a focus on their positive body language.' },
+                { week: 3, day: 'Sunday', theme: 'The Academy & Fun', stories: 'Post-Match celebration stories, a "Thank you" story to the fans.', post: null },
+
+                { week: 4, day: 'Monday', theme: 'The Players & The Journey', stories: 'Training drills, a poll asking followers to vote on their favorite player.', post: 'A carousel profiling a standout player and their journey with the academy.' },
+                { week: 4, day: 'Tuesday', theme: 'The Players & The Journey', stories: 'A series of Q&A stories with a group of players.', post: null },
+                { week: 4, day: 'Wednesday', theme: 'The Players & The Journey', stories: '"Words of Wisdom" on perseverance.', post: 'A Reel showing a player\'s skills progression from a few months ago to now.' },
+                { week: 4, day: 'Thursday', theme: 'The Players & The Journey', stories: 'A throwback story to an old match or training session.', post: null },
+                { week: 4, day: 'Friday', theme: 'The Players & The Journey', stories: 'Final pre-match preparations and a story from the bus ride to the game.', post: null },
+                { week: 4, day: 'Saturday', theme: 'The Players & The Journey', stories: 'Live match stories: in-game highlights, fan reactions, and team chants.', post: 'A static post with the match result and a short recap.' },
+                { week: 4, day: 'Sunday', theme: 'The Players & The Journey', stories: 'Post-Match Moments: a look at the gear, water bottles, and other small details that make a game.', post: null }
+            ];
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const views = document.querySelectorAll('.view');
+            const calendarGrid = document.getElementById('calendar-grid');
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const modalContent = document.getElementById('modal-content');
+            const modalClose = document.getElementById('modal-close');
+
+            const switchView = (viewName) => {
+                views.forEach(view => {
+                    view.classList.add('hidden');
+                });
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.view === viewName) {
+                        link.classList.add('active');
+                    }
+                });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    switchView(link.dataset.view);
+                });
+            });
+
+            const openModal = (dayData) => {
+                modalTitle.textContent = `Week ${dayData.week} - ${dayData.day}`;
+                modalSubtitle.textContent = `Theme: ${dayData.theme}`;
+                
+                let contentHTML = `
+                    <div>
+                        <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="text-xl mr-2">📱</span> Stories</h4>
+                        <p class="text-gray-700 pl-8">${dayData.stories}</p>
+                    </div>
+                `;
+
+                if (dayData.post) {
+                    contentHTML += `
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="text-xl mr-2">📌</span> Post</h4>
+                            <p class="text-gray-700 pl-8">${dayData.post}</p>
+                        </div>
+                    `;
+                } else {
+                     contentHTML += `
+                        <div>
+                            <h4 class="font-semibold text-lg mb-2 flex items-center"><span class="text-xl mr-2">📌</span> Post</h4>
+                            <p class="text-gray-500 italic pl-8">No post scheduled.</p>
+                        </div>
+                    `;
+                }
+
+                modalContent.innerHTML = contentHTML;
+                modal.classList.remove('hidden');
+            };
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+            };
+
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+
+            const renderCalendar = () => {
+                calendarGrid.innerHTML = '';
+                calendarData.forEach((day, index) => {
+                    const dayCard = document.createElement('div');
+                    dayCard.className = 'calendar-day bg-white p-4 rounded-lg shadow-sm cursor-pointer transition-all duration-300';
+                    
+                    let postIcon = '';
+                    if (day.post) {
+                        if (day.post.toLowerCase().includes('reel')) {
+                            postIcon = '🎥';
+                        } else if (day.post.toLowerCase().includes('carousel')) {
+                            postIcon = '🔄';
+                        } else {
+                            postIcon = '🖼️';
+                        }
+                    }
+
+                    dayCard.innerHTML = `
+                        <div class="flex justify-between items-center mb-2">
+                            <p class="font-bold text-lg">${day.day}</p>
+                            <span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full">Week ${day.week}</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mb-3 truncate">${day.theme}</p>
+                        <div class="flex items-center justify-start space-x-3 text-xl">
+                            <span title="Stories Planned">📱</span>
+                            ${postIcon ? `<span title="Post Planned">${postIcon}</span>` : ''}
+                        </div>
+                    `;
+                    dayCard.addEventListener('click', () => openModal(day));
+                    calendarGrid.appendChild(dayCard);
+                });
+            };
+
+            const renderChart = () => {
+                const ctx = document.getElementById('contentMixChart').getContext('2d');
+                const postTypes = {
+                    'Reel': 0,
+                    'Carousel': 0,
+                    'Static Post': 0,
+                    'Stories': calendarData.length 
+                };
+
+                calendarData.forEach(day => {
+                    if (day.post) {
+                        if (day.post.toLowerCase().includes('reel')) {
+                            postTypes['Reel']++;
+                        } else if (day.post.toLowerCase().includes('carousel')) {
+                            postTypes['Carousel']++;
+                        } else {
+                            postTypes['Static Post']++;
+                        }
+                    }
+                });
+
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(postTypes),
+                        datasets: [{
+                            label: 'Content Mix',
+                            data: Object.values(postTypes),
+                            backgroundColor: [
+                                'rgba(16, 185, 129, 0.7)', // emerald-500
+                                'rgba(59, 130, 246, 0.7)', // blue-500
+                                'rgba(234, 179, 8, 0.7)',  // yellow-500
+                                'rgba(244, 63, 94, 0.7)', // rose-500
+                            ],
+                            borderColor: [
+                                'rgba(16, 185, 129, 1)',
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(234, 179, 8, 1)',
+                                'rgba(244, 63, 94, 1)',
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed !== null) {
+                                            label += context.parsed;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            renderCalendar();
+            renderChart();
+        });
+    </script>
+</body>
+</html>
